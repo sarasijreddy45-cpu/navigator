@@ -1,0 +1,4 @@
+backend/data/suggestions.json
+node_modules/
+*.log
+.env
