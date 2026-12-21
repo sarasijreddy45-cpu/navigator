@@ -579,6 +579,7 @@ async function initialize() {
     const responses = await Promise.all([fetch('/api/map'), fetch('/api/places')]);
     if (responses.some(response => !response.ok)) throw new Error('Could not load campus data.');
     [state.map, state.places] = await Promise.all(responses.map(response => response.json()));
+    $('open-suggestion').hidden = !state.map.suggestionsAvailable;
     if (!compactMap.matches) showOverview();
     drawBase();
     drawLabels();
