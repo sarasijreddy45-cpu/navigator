@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const state = {
-  map: null, places: [], from: 'd-block', to: 'a-block',
+  map: null, places: [], extruded: true, from: 'd-block', to: 'a-block',
   activeFrom: 'd-block', activeTo: 'a-block', route: null, pick: null,
   suggestionPoint: null, request: 0, view: { x: 0, y: 0, w: 1000, h: 760 }
 };
@@ -61,79 +61,142 @@ function toCoordinate([x, y]) {
   return [b.north - y / 760 * (b.north - b.south), b.west + x / 1000 * (b.east - b.west)];
 }
 function pointString(points) { return points.map(point => toPixel(point).map(n => n.toFixed(2)).join(',')).join(' '); }
+function pixelPoints(points) {
+  return points.map(point => point.join(',')).join(' ');
+}
+function featureBounds(feature) {
+  const points = feature.points.map(toPixel);
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+  const left = Math.min(...xs), right = Math.max(...xs);
+  const top = Math.min(...ys), bottom = Math.max(...ys);
+  return { left, right, top, bottom, cx: (left + right) / 2, cy: (top + bottom) / 2 };
+}
 function drawBase() {
   base.replaceChildren();
   base.setAttribute('clip-path', 'url(#map-clip)');
-  base.append(element('rect', { width: 1000, height: 760, fill: '#e3ebd7' }));
-  base.append(element('rect', { width: 1000, height: 760, fill: 'url(#map-dots)' }));
+  const details = $('map-detail-defs');
+  details.replaceChildren();
   const features = state.map.features;
-  const addArea = (feature, fill, stroke, width = 2) => {
+  const area = (feature, fill, stroke, width = 1.5) => {
     const shape = element('polygon', { points: pointString(feature.points), fill, stroke, 'stroke-width': width, 'stroke-linejoin': 'round' });
     base.append(shape);
     return shape;
   };
+  base.append(element('rect', { width: 1000, height: 760, fill: 'url(#terrain-wash)' }));
+  base.append(element('rect', { width: 1000, height: 760, fill: 'url(#map-grain)' }));
   for (const feature of features.filter(f => f.kind === 'campus')) {
-    const shape = addArea(feature, '#e8efdf', '#adbf9e', 2.5);
-    shape.setAttribute('stroke-dasharray', '8 5');
+    area(feature, '#eeeede', '#a3b49b', 2.5).setAttribute('stroke-dasharray', '7 5');
+    area(feature, 'url(#map-grain)', 'none');
   }
-  for (const feature of features.filter(f => f.kind === 'garden')) addArea(feature, '#c5dcb7', '#aac69a');
+  for (const feature of features.filter(f => f.kind === 'garden')) {
+    area(feature, '#abcba3', '#8eae83', 2);
+    area(feature, 'url(#turf-stripes)', 'none');
+  }
   for (const feature of features.filter(f => f.kind === 'sports')) {
-    addArea(feature, '#b8d8a9', '#92b87e', 2);
-    if (feature.name.toLowerCase() === 'cricket ground') {
-      const points = feature.points.map(toPixel);
-      const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
-      const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-      const rx = (Math.max(...xs) - Math.min(...xs)) * .39, ry = (Math.max(...ys) - Math.min(...ys)) * .39;
-      base.append(element('ellipse', { cx, cy, rx, ry, fill: '#a9ce95', stroke: '#dcebcf', 'stroke-width': 2 }));
-      base.append(element('rect', { x: cx - 5, y: cy - 13, width: 10, height: 26, rx: 2, fill: '#c7d5a2' }));
-    }
+    area(feature, '#abc99b', '#8eaf81', 2);
+    area(feature, 'url(#turf-stripes)', 'none');
+    if (feature.name.toLowerCase() !== 'cricket ground') continue;
+    const b = featureBounds(feature);
+    const clipId = 'field-clip-' + feature.id;
+    const clip = element('clipPath', { id: clipId });
+    clip.append(element('polygon', { points: pointString(feature.points) }));
+    details.append(clip);
+    const field = element('g', { 'clip-path': 'url(#' + clipId + ')' });
+    const rx = (b.right - b.left) * .43, ry = (b.bottom - b.top) * .43;
+    field.append(element('ellipse', { cx: b.cx, cy: b.cy, rx, ry, fill: '#9cbe8d', stroke: '#e5ebcd', 'stroke-width': 3 }));
+    field.append(element('ellipse', { cx: b.cx, cy: b.cy, rx: rx * .88, ry: ry * .86, fill: 'url(#turf-stripes)', stroke: '#cfe0b7', 'stroke-width': 1.5 }));
+    const horizontal = rx > ry;
+    field.append(element('rect', {
+      x: b.cx - (horizontal ? 15 : 4), y: b.cy - (horizontal ? 4 : 15),
+      width: horizontal ? 30 : 8, height: horizontal ? 8 : 30, rx: 2, fill: '#c9bd91', stroke: '#e1d3ab', 'stroke-width': 1
+    }));
+    base.append(field);
   }
   for (const feature of features.filter(f => f.kind === 'parking')) {
-    addArea(feature, '#d4d9db', '#abb7bb');
-    const [cx, cy] = toPixel(feature.points.reduce((acc, p) => [acc[0] + p[0] / feature.points.length, acc[1] + p[1] / feature.points.length], [0, 0]));
-    base.append(element('text', { x: cx, y: cy + 5, fill: '#849299', 'font-size': 16, 'font-weight': 800, 'text-anchor': 'middle' }, 'P'));
+    area(feature, '#c1cbc5', '#9eaea6', 1.5);
+    area(feature, 'url(#parking-lines)', 'none');
   }
   const roads = features.filter(f => f.kind === 'road');
-  for (const feature of roads) {
-    const major = feature.roadType === 'tertiary' || feature.roadType === 'residential';
-    base.append(element('polyline', { points: pointString(feature.points), fill: 'none', stroke: '#b5c1b1', 'stroke-width': major ? 26 : 17, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
-  }
-  for (const feature of roads) {
-    const major = feature.roadType === 'tertiary' || feature.roadType === 'residential';
-    base.append(element('polyline', { points: pointString(feature.points), fill: 'none', stroke: major ? '#fcf5dd' : '#fafaf1', 'stroke-width': major ? 20 : 11, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
-  }
-  const colors = {
-    '680342694': '#b9cde4', '680342691': '#c8c2e1', '680342692': '#c5d7c2',
-    '680342690': '#b9cde4', '680342700': '#d1c2db', '1591836714': '#c6d0e2'
+  const majorRoad = feature => feature.roadType === 'tertiary' || feature.roadType === 'residential';
+  const road = (feature, stroke, width, extra = {}) => {
+    base.append(element('polyline', {
+      points: pointString(feature.points), fill: 'none', stroke, 'stroke-width': width,
+      'stroke-linejoin': 'round', 'stroke-linecap': 'round', ...extra
+    }));
   };
-  for (const feature of features.filter(f => f.kind === 'building')) {
-    const shape = addArea(feature, colors[feature.id] || '#cbd3ca', '#9eada6', 2);
-    shape.setAttribute('filter', 'url(#shape-shadow)');
+  for (const feature of roads) road(feature, '#aab7a6', majorRoad(feature) ? 25 : 15);
+  for (const feature of roads) road(feature, majorRoad(feature) ? '#faf5e5' : '#f9f7ec', majorRoad(feature) ? 19 : 10);
+  for (const feature of roads.filter(f => f.roadType === 'tertiary')) {
+    road(feature, '#c6bfa5', 1.6, { 'stroke-dasharray': '6 10', opacity: .8 });
+  }
+  const roofColors = {
+    '680342694': '#9fbac7', '680342691': '#b5aecb', '680342692': '#a6c0ad',
+    '680342690': '#99b4c4', '680342700': '#c2acc5', '1591836714': '#aabacb'
+  };
+  const buildings = features.filter(f => f.kind === 'building').map(feature => {
+    const points = feature.points.map(toPixel);
+    const first = points[0], last = points[points.length - 1];
+    if (points.length > 1 && Math.hypot(first[0] - last[0], first[1] - last[1]) < .01) points.pop();
+    const bounds = featureBounds(feature);
+    const height = Math.min(13, Math.max(7, (bounds.bottom - bounds.top) * .15));
+    const roof = points.map(([x, y]) => [x - 3, y - height]);
+    return { feature, points, roof, bounds, color: roofColors[feature.id] || '#bac7bb' };
+  }).sort((a, b) => a.bounds.bottom - b.bounds.bottom);
+  if (state.extruded) {
+    for (const building of buildings) {
+      const shadow = building.points.map(([x, y]) => [x + 8, y + 11]);
+      base.append(element('polygon', { points: pixelPoints(shadow), fill: '#465749', opacity: .26, filter: 'url(#building-shadow)' }));
+    }
+  }
+  for (const building of buildings) {
+    const { points, roof, color } = building;
+    if (state.extruded) {
+      for (let i = 0; i < points.length; i++) {
+        const next = (i + 1) % points.length;
+        const dx = points[next][0] - points[i][0], dy = points[next][1] - points[i][1];
+        const wall = [points[i], points[next], roof[next], roof[i]];
+        base.append(element('polygon', {
+          points: pixelPoints(wall), fill: dx > Math.abs(dy) ? '#788c83' : dy > 0 ? '#879b90' : '#97a99d',
+          stroke: '#758a7d', 'stroke-width': .8, 'stroke-linejoin': 'round'
+        }));
+      }
+    }
+    const top = state.extruded ? roof : points;
+    const outline = { points: pixelPoints(top), 'stroke-linejoin': 'round' };
+    base.append(element('polygon', { ...outline, fill: color, stroke: '#81968b', 'stroke-width': 1.8 }));
+    base.append(element('polygon', { ...outline, fill: 'url(#roof-light)', stroke: 'none' }));
+    base.append(element('polygon', { ...outline, fill: 'url(#roof-lines)', stroke: 'none' }));
   }
 }
 function drawRoute() {
   routeLayer.replaceChildren();
   if (!state.route || state.route.points.length < 2) return;
   const points = pointString(state.route.points);
+  routeLayer.append(element('polyline', { points, fill: 'none', stroke: '#294e73', 'stroke-width': 17, opacity: .2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
   for (const [stroke, width] of [['#ffffff', 13], ['#2e64d9', 7]]) {
     routeLayer.append(element('polyline', { points, fill: 'none', stroke, 'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
   }
 }
-function markerAt(coordinate, label, id, role) {
+function markerAt(entry, box) {
+  const { coordinate, label, id, role } = entry;
   const [x, y] = toPixel(coordinate);
-  const fontSize = compactMap.matches ? 22 : 17;
-  const labelHeight = compactMap.matches ? 36 : 29;
+  const fontSize = compactMap.matches ? 20 : 17;
   const group = element('g', { class: 'map-marker', 'data-place': id, tabindex: 0, role: 'button', 'aria-label': 'Directions to ' + label });
-  if (role) {
-    group.append(element('circle', { cx: x, cy: y, r: compactMap.matches ? 21 : 16, fill: role === 'start' ? '#285ad4' : '#e76b41', opacity: .22 }));
-    group.append(element('circle', { cx: x, cy: y, r: compactMap.matches ? 15 : 11, fill: role === 'start' ? '#285ad4' : '#e76b41', stroke: '#fff', 'stroke-width': 3 }));
-    group.append(element('circle', { cx: x, cy: y, r: 3.2, fill: '#fff' }));
-  }
-  const width = Math.max(53, label.length * (fontSize * .62) + 20);
-  const labelY = y - (role ? labelHeight + (compactMap.matches ? 20 : 16) : labelHeight / 2);
-  const labelX = x - width / 2;
-  group.append(element('rect', { class: 'marker-label', x: labelX, y: labelY, width, height: labelHeight, rx: 7, fill: role === 'start' ? '#eaf1ff' : role === 'end' ? '#fff1e9' : '#ffffff', stroke: role === 'start' ? '#7699eb' : role === 'end' ? '#e99775' : '#c2cdc2', 'stroke-width': 1.4, filter: 'url(#label-shadow)' }));
-  group.append(element('text', { x, y: labelY + labelHeight / 2 + fontSize * .34, fill: '#24394b', 'font-size': fontSize, 'font-weight': 800, 'text-anchor': 'middle', 'pointer-events': 'none' }, label));
+  const color = role === 'start' ? '#285ad4' : role === 'end' ? '#bc522e' : '#526c62';
+  const edgeX = Math.max(box.x, Math.min(box.x + box.w, x));
+  const edgeY = Math.max(box.y, Math.min(box.y + box.h, y));
+  group.append(element('line', { x1: x, y1: y, x2: edgeX, y2: edgeY, stroke: color, 'stroke-width': role ? 2.5 : 1.6, opacity: .85 }));
+  if (role) group.append(element('circle', { cx: x, cy: y, r: 15, fill: color, opacity: .2 }));
+  group.append(element('circle', { cx: x, cy: y, r: role ? 9 : 5, fill: color, stroke: '#fff', 'stroke-width': role ? 3 : 2 }));
+  if (role) group.append(element('circle', { cx: x, cy: y, r: 2.8, fill: '#fff' }));
+  group.append(element('rect', {
+    class: 'marker-label', x: box.x, y: box.y, width: box.w, height: box.h, rx: 8,
+    fill: role ? color : '#fffef8', stroke: role ? color : '#aab9ad', 'stroke-width': 1.4, filter: 'url(#label-shadow)'
+  }));
+  group.append(element('text', {
+    x: box.x + box.w / 2, y: box.y + box.h / 2 + fontSize * .35, fill: role ? '#fff' : '#263e39',
+    'font-size': fontSize, 'font-weight': 800, 'text-anchor': 'middle', 'pointer-events': 'none'
+  }, label));
   group.addEventListener('keydown', event => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -146,17 +209,56 @@ function markerAt(coordinate, label, id, role) {
 function drawLabels() {
   labels.replaceChildren();
   const start = placeById(state.activeFrom), end = placeById(state.activeTo);
-  for (const [id, label] of mappedLabels) {
-    const place = placeById(id);
-    if (!place?.coordinate) continue;
-    const role = end?.wayId === place.wayId ? 'end' : start?.wayId === place.wayId ? 'start' : '';
-    markerAt(place.coordinate, label, id, role);
+  const sameBuilding = (a, b) => a && b && (a.id === b.id || (a.wayId && a.wayId === b.wayId));
+  const entries = mappedLabels.map(([id, label]) => ({ place: placeById(id), label }))
+    .filter(entry => entry.place?.coordinate);
+  for (const place of [start, end]) {
+    if (place?.coordinate && !entries.some(entry => sameBuilding(entry.place, place))) {
+      entries.push({ place, label: place.name });
+    }
   }
+  const markers = entries.map(({ place, label }) => ({
+    coordinate: place.coordinate, id: place.id, label,
+    role: sameBuilding(place, end) ? 'end' : sameBuilding(place, start) ? 'start' : '',
+    feature: state.map.features.find(feature => feature.id === place.wayId)
+  })).sort((a, b) => (b.role === 'end' ? 2 : b.role === 'start' ? 1 : 0) - (a.role === 'end' ? 2 : a.role === 'start' ? 1 : 0));
+  const occupied = [], placed = [];
+  const fontSize = compactMap.matches ? 20 : 17;
+  const h = compactMap.matches ? 33 : 28;
+  const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
+    Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  const buildingBoxes = state.map.features.filter(feature => feature.kind === 'building').map(feature => {
+    const b = featureBounds(feature);
+    return { id: feature.id, x: b.left - 3, y: b.top - (state.extruded ? 12 : 0), w: b.right - b.left + 3, h: b.bottom - b.top + (state.extruded ? 12 : 0) };
+  });
+  for (const entry of markers) {
+    const [x, y] = toPixel(entry.coordinate);
+    const b = entry.feature ? featureBounds(entry.feature) : { left: x, right: x, top: y, bottom: y };
+    const w = Math.max(62, entry.label.length * fontSize * .62 + 20);
+    const gap = 7, top = b.top - (state.extruded && entry.feature?.kind === 'building' ? 12 : 0);
+    const candidates = [
+      [x - w / 2, top - h - gap], [x - w / 2, b.bottom + gap],
+      [b.right + gap, y - h / 2], [b.left - w - gap, y - h / 2],
+      [x - w / 2 - w * .65, top - h - gap], [x - w / 2 + w * .65, top - h - gap],
+      [x - w / 2 - w * .65, b.bottom + gap], [x - w / 2 + w * .65, b.bottom + gap]
+    ];
+    if (entry.feature?.kind === 'sports' || entry.feature?.kind === 'parking') candidates.unshift([x - w / 2, y - h / 2]);
+    let best, bestScore = Infinity;
+    candidates.forEach(([left, upper], index) => {
+      const box = { x: Math.max(3, Math.min(997 - w, left)), y: Math.max(3, Math.min(757 - h, upper)), w, h };
+      const collision = occupied.reduce((sum, other) => sum + overlap(box, other), 0);
+      const buildings = buildingBoxes.filter(other => other.id !== entry.feature?.id).reduce((sum, other) => sum + overlap(box, other), 0);
+      const score = collision * 30 + buildings * .7 + index * 35 + Math.hypot(box.x + w / 2 - x, box.y + h / 2 - y) * .15;
+      if (score < bestScore) { best = box; bestScore = score; }
+    });
+    occupied.push(best);
+    placed.push([entry, best]);
+  }
+  for (const [entry, box] of placed.reverse()) markerAt(entry, box);
   for (const [value, role] of [[state.activeFrom, 'start'], [state.activeTo, 'end']]) {
     if (value && !placeById(value) && value.includes(',')) {
-      const coordinate = value.split(',').map(Number);
-      const [x, y] = toPixel(coordinate);
-      labels.append(element('circle', { cx: x, cy: y, r: 11, fill: role === 'start' ? '#285ad4' : '#e76b41', stroke: '#fff', 'stroke-width': 3 }));
+      const [x, y] = toPixel(value.split(',').map(Number));
+      labels.append(element('circle', { cx: x, cy: y, r: 11, fill: role === 'start' ? '#285ad4' : '#bc522e', stroke: '#fff', 'stroke-width': 3 }));
     }
   }
 }
@@ -288,6 +390,20 @@ function finishPick(coordinate, id) {
 function drawView() {
   const v = state.view;
   svg.setAttribute('viewBox', [v.x, v.y, v.w, v.h].join(' '));
+  updateMapScale();
+}
+function updateMapScale() {
+  if (!state.map) return;
+  const matrix = svg.getScreenCTM();
+  if (!matrix || !matrix.a) return;
+  const b = state.map.bounds;
+  const metersPerUnit = (b.east - b.west) * 111320 * Math.cos((b.north + b.south) / 2 * Math.PI / 180) / 1000;
+  const metersPerPixel = metersPerUnit / Math.hypot(matrix.a, matrix.b);
+  const target = metersPerPixel * 75;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(target)));
+  const distance = [5, 2, 1].map(n => n * magnitude).find(n => n <= target) || magnitude;
+  $('map-scale-label').textContent = distance + ' m';
+  $('map-scale-line').style.width = (distance / metersPerPixel) + 'px';
 }
 function clampView() {
   const v = state.view;
@@ -405,6 +521,14 @@ svg.addEventListener('keydown', event => {
 });
 $('zoom-in').addEventListener('click', () => zoom(.75));
 $('zoom-out').addEventListener('click', () => zoom(1.33));
+$('map-style-toggle').addEventListener('click', () => {
+  state.extruded = !state.extruded;
+  const toggle = $('map-style-toggle');
+  toggle.setAttribute('aria-pressed', String(state.extruded));
+  toggle.title = state.extruded ? 'Switch to flat map' : 'Show 3D buildings';
+  $('map-style-label').textContent = state.extruded ? '3D' : '2D';
+  if (state.map) { drawBase(); drawLabels(); }
+});
 $('map-reset').addEventListener('click', () => {
   state.view = { x: 0, y: 0, w: 1000, h: 760 };
   showingOverview = false;
@@ -449,6 +573,7 @@ $('show-route-steps').addEventListener('click', () => {
 window.addEventListener('resize', () => {
   if ((compactMap.matches || mapDialog.open) && state.route) fitMapToRoute();
   else if (showingOverview && state.map) showOverview();
+  updateMapScale();
 });
 compactMap.addEventListener?.('change', () => {
   if (!state.map) return;
@@ -583,6 +708,7 @@ async function initialize() {
     if (!compactMap.matches) showOverview();
     drawBase();
     drawLabels();
+    updateMapScale();
     fillSelect($('from'), state.from);
     fillSelect($('to'), state.to);
     for (const category of [...new Set(state.places.map(place => place.category))].sort()) {

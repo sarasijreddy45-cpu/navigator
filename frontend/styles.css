@@ -264,7 +264,7 @@ h1, h2, h3, p { margin-top: 0; }
   position: relative;
   height: clamp(440px, 42vw, 625px);
   overflow: hidden;
-  background: radial-gradient(circle at 2px 2px, rgba(112, 137, 98, .17) 1px, transparent 1.5px) 0 0 / 18px 18px, #e3ebd7;
+  background: radial-gradient(circle at 3px 4px, rgba(104, 126, 97, .16) .9px, transparent 1.3px) 0 0 / 23px 23px, #dce5d3;
   user-select: none;
 }
 #campus-svg { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
@@ -296,6 +296,46 @@ h1, h2, h3, p { margin-top: 0; }
   pointer-events: none;
 }
 .north-indicator span { font-size: 14px; color: #335a46; }
+.map-style-toggle {
+  position: absolute;
+  top: 15px;
+  left: 59px;
+  height: 44px;
+  min-width: 59px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 1px solid #aebfb0;
+  border-radius: 10px;
+  background: #fffef8;
+  color: #334f43;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(37, 64, 42, .13);
+}
+.map-style-toggle[aria-pressed="true"] { background: #294e42; border-color: #294e42; color: #fff; }
+.map-style-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.map-style-toggle:hover { filter: brightness(.94); }
+.map-scale {
+  position: absolute;
+  right: 15px;
+  bottom: 13px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 3px 6px 5px;
+  border: 1px solid #cedacb;
+  border-radius: 7px;
+  background: rgba(255, 255, 248, .94);
+  color: #344a40;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.map-scale i { display: block; height: 6px; border: solid #344a40; border-width: 0 2px 2px; }
 .map-controls {
   position: absolute;
   top: 15px;
@@ -681,10 +721,12 @@ select { cursor: pointer; }
   .map-footer .desktop-map-hint { display: none; }
   .map-footer .mobile-map-hint { display: inline; }
   .north-indicator { left: 9px; top: 9px; }
+  .map-style-toggle { left: 52px; top: 9px; }
   .map-controls { right: 9px; top: 9px; display: flex; }
   .map-controls button { width: 44px; height: 44px; }
   .map-controls button + button { border-top: 0; border-left: 1px solid var(--line); }
   .map-legend { bottom: 8px; left: 8px; }
+  .map-scale { bottom: 8px; right: 8px; }
   .pick-banner { top: auto; bottom: 44px; font-size: 12px; max-width: calc(100% - 16px); white-space: normal; }
   #campus-svg.picking ~ .map-legend { display: none; }
   .directory { margin-top: 26px; }
