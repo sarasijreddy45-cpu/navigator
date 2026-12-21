@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142a50">
+  <title>Student sign in | Campus Navigator</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/vendor/three.min.js"></script>
+  <script defer src="/vendor/vanta.globe.min.js"></script>
+  <script defer src="/vanta-background.js"></script>
+  <script defer src="/login.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#login-form">Skip to sign in</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Anurag University Campus Navigator home">
+        <span class="brand-mark"><svg><use href="/icons.svg#brand"></use></svg></span>
+        <span class="brand-copy"><strong>Campus Navigator</strong><small>ANURAG UNIVERSITY</small></span>
+      </a>
+      <span class="portal-label"><svg class="icon"><use href="/icons.svg#user"></use></svg>Student portal</span>
+    </div>
+  </header>
+  <main class="login-layout">
+    <section class="login-art">
+      <p class="eyebrow"><span class="eyebrow-line"></span>ANURAG UNIVERSITY</p>
+      <div class="login-globe-scene" data-vanta-effect="globe" aria-hidden="true">
+        <div class="login-globe-fallback">
+        <svg viewBox="0 0 220 200" fill="none">
+          <g stroke="currentColor" stroke-width="1.2">
+            <circle cx="110" cy="100" r="76"/>
+            <ellipse cx="110" cy="100" rx="43" ry="76"/>
+            <ellipse cx="110" cy="100" rx="16" ry="76"/>
+            <ellipse cx="110" cy="100" rx="76" ry="30"/>
+            <ellipse cx="110" cy="100" rx="76" ry="57"/>
+            <path d="M34 100h152M110 24v152"/>
+          </g>
+          <ellipse cx="110" cy="100" rx="101" ry="27" transform="rotate(-25 110 100)" stroke="#f39a72" stroke-width="1.5"/>
+          <circle cx="194" cy="66" r="4" fill="#f39a72"/>
+        </svg>
+        </div>
+      </div>
+      <div class="login-art-copy">
+        <h1>Your campus, in one place.</h1>
+        <p>Find blocks, facilities and walking routes across the Anurag University campus.</p>
+      </div>
+    </section>
+    <section class="login-form-panel" aria-labelledby="login-title">
+      <p class="section-kicker">STUDENT ACCESS</p>
+      <h2 id="login-title">Student sign in</h2>
+      <p class="login-intro">Enter your admission number and password to continue to Campus Navigator.</p>
+      <div class="preview-notice"><svg class="icon"><use href="/icons.svg#info"></use></svg><span>Preview mode. Use sample details only. University sign in is not connected.</span></div>
+      <form id="login-form" autocomplete="off">
+        <div class="form-label">
+          <label for="admission">Admission number</label>
+          <div class="input-wrap">
+            <svg class="icon input-icon" aria-hidden="true"><use href="/icons.svg#id"></use></svg>
+            <input id="admission" type="text" placeholder="Enter admission number" required autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
+          </div>
+        </div>
+        <div class="form-label">
+          <label for="password">Password</label>
+          <div class="input-wrap password-wrap">
+            <svg class="icon input-icon" aria-hidden="true"><use href="/icons.svg#lock"></use></svg>
+            <input id="password" type="password" placeholder="Enter password" required autocomplete="off" enterkeyhint="go">
+            <button type="button" id="toggle-password" aria-label="Show password" aria-pressed="false"><svg class="icon"><use href="/icons.svg#eye"></use></svg></button>
+          </div>
+        </div>
+        <button class="primary-button" type="submit">Sign in<svg class="icon button-arrow"><use href="/icons.svg#arrow"></use></svg></button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
