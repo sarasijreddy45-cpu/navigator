@@ -1,0 +1,182 @@
+[
+  {
+    "id": "a-block",
+    "name": "A Block",
+    "category": "Academic",
+    "wayId": "680342694",
+    "status": "mapped",
+    "description": "Academic building. Check the entrance directory for departments and rooms."
+  },
+  {
+    "id": "b-block",
+    "name": "B Block",
+    "category": "Academic",
+    "wayId": "680342691",
+    "status": "mapped",
+    "description": "Academic building associated with the School of Pharmacy."
+  },
+  {
+    "id": "c-block",
+    "name": "C Block",
+    "category": "Academic",
+    "wayId": "680342692",
+    "status": "mapped",
+    "description": "Academic building associated with Civil Engineering."
+  },
+  {
+    "id": "d-block",
+    "name": "D Block",
+    "category": "Academic",
+    "wayId": "680342690",
+    "status": "mapped",
+    "description": "Academic building associated with first year classes."
+  },
+  {
+    "id": "e-block",
+    "name": "E Block",
+    "category": "Academic",
+    "wayId": "680342700",
+    "status": "mapped",
+    "description": "Academic building. Check the entrance directory for current departments."
+  },
+  {
+    "id": "i-block",
+    "name": "I Block",
+    "category": "Academic",
+    "wayId": "1591836714",
+    "status": "mapped",
+    "description": "Building outline named I Block in OpenStreetMap."
+  },
+  {
+    "id": "central-library",
+    "name": "Central Library",
+    "category": "Library",
+    "wayId": "680342694",
+    "status": "reported",
+    "description": "An earlier institutional report lists the engineering library in A Block. Confirm the entrance on site."
+  },
+  {
+    "id": "administration",
+    "name": "Administration Office",
+    "category": "Services",
+    "wayId": "680342694",
+    "status": "reported",
+    "description": "An earlier institutional report associates administration with A Block. Confirm the office on site."
+  },
+  {
+    "id": "cse",
+    "name": "CSE Department",
+    "category": "Academic",
+    "wayId": "680342694",
+    "status": "reported",
+    "description": "An earlier institutional report lists CSE in A Block. Room locations need confirmation."
+  },
+  {
+    "id": "pharmacy",
+    "name": "School of Pharmacy",
+    "category": "Academic",
+    "wayId": "680342691",
+    "status": "reported",
+    "description": "An earlier institutional report lists Pharmacy in B Block. Confirm the entrance on site."
+  },
+  {
+    "id": "civil",
+    "name": "Civil Engineering",
+    "category": "Academic",
+    "wayId": "680342692",
+    "status": "reported",
+    "description": "An earlier institutional report lists Civil Engineering in C Block."
+  },
+  {
+    "id": "first-year",
+    "name": "First Year Block",
+    "category": "Academic",
+    "wayId": "680342690",
+    "status": "reported",
+    "description": "An earlier institutional report lists first year classes in D Block."
+  },
+  {
+    "id": "ece",
+    "name": "ECE Department",
+    "category": "Academic",
+    "wayId": "680342700",
+    "status": "reported",
+    "description": "An earlier institutional report lists ECE in E Block. Confirm the current location on site."
+  },
+  {
+    "id": "placements",
+    "name": "Placement Cell",
+    "category": "Services",
+    "wayId": "680342700",
+    "status": "reported",
+    "description": "An earlier institutional report lists the Placement Cell in E Block. Confirm the current office on site."
+  },
+  {
+    "id": "examinations",
+    "name": "Examination Branch",
+    "category": "Services",
+    "wayId": "680342700",
+    "status": "reported",
+    "description": "An earlier institutional report lists the Examination Branch in E Block. Confirm the current office on site."
+  },
+  {
+    "id": "cricket",
+    "name": "Cricket Ground",
+    "category": "Sports",
+    "wayId": "680342702",
+    "status": "mapped",
+    "description": "Outdoor ground marked as cricket ground in OpenStreetMap."
+  },
+  {
+    "id": "sports-room",
+    "name": "Sports Room",
+    "category": "Sports",
+    "wayId": "680342695",
+    "status": "mapped",
+    "description": "Building marked as sports room in OpenStreetMap."
+  },
+  {
+    "id": "workshop",
+    "name": "Workshop",
+    "category": "Academic",
+    "wayId": "680342698",
+    "status": "mapped",
+    "description": "One of the buildings marked as work shop in OpenStreetMap."
+  },
+  {
+    "id": "parking",
+    "name": "Campus Parking",
+    "category": "Services",
+    "wayId": "680342708",
+    "status": "mapped",
+    "description": "Parking area marked in OpenStreetMap."
+  },
+  {
+    "id": "auditorium",
+    "name": "APJ Abdul Kalam Auditorium",
+    "category": "Events",
+    "status": "unmapped",
+    "description": "The university lists an auditorium. Its precise position needs confirmation."
+  },
+  {
+    "id": "canteen",
+    "name": "Canteen",
+    "category": "Food",
+    "status": "unmapped",
+    "description": "Campus canteens are listed in university material. A precise location needs confirmation."
+  },
+  {
+    "id": "medical",
+    "name": "Medical Centre",
+    "category": "Services",
+    "status": "unmapped",
+    "description": "The university mentions campus medical care. Confirm the location before routing."
+  },
+  {
+    "id": "hostel",
+    "name": "Hostels",
+    "category": "Residence",
+    "status": "unmapped",
+    "description": "Hostel locations vary. The university describes some accommodation outside the main campus."
+  }
+]
