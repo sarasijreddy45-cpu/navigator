@@ -48,10 +48,10 @@ function saveSuggestion(req, res) {
     }
   });
 }
-const server = http.createServer((req, res) => {
+function handleRequest(req, res, { allowSuggestions = true } = {}) {
   const url = new URL(req.url, 'http://localhost');
   if (req.method === 'GET' && url.pathname === '/api/map') {
-    return json(res, 200, { bounds: map.bounds, features: map.features, attribution: map.attribution, source: map.source });
+    return json(res, 200, { bounds: map.bounds, features: map.features, attribution: map.attribution, source: map.source, suggestionsAvailable: allowSuggestions });
   }
   if (req.method === 'GET' && url.pathname === '/api/places') return json(res, 200, places);
   if (req.method === 'GET' && url.pathname === '/api/route') {
@@ -61,7 +61,10 @@ const server = http.createServer((req, res) => {
       return json(res, 400, { error: error.message });
     }
   }
-  if (req.method === 'POST' && url.pathname === '/api/suggestions') return saveSuggestion(req, res);
+  if (req.method === 'POST' && url.pathname === '/api/suggestions') {
+    if (!allowSuggestions) return json(res, 503, { error: 'Place suggestions are unavailable in this deployment.' });
+    return saveSuggestion(req, res);
+  }
   const asset = req.method === 'GET' && assets.get(url.pathname);
   if (asset) {
     try {
@@ -73,6 +76,11 @@ const server = http.createServer((req, res) => {
     }
   }
   json(res, 404, { error: 'Page not found.' });
-});
-const port = Number(process.env.PORT || 3000);
-server.listen(port, () => console.log('Campus Navigator is available at http://localhost:' + port + '/login'));
+}
+
+if (require.main === module) {
+  const port = Number(process.env.PORT || 3000);
+  http.createServer(handleRequest).listen(port, () => console.log('Campus Navigator is available at http://localhost:' + port + '/login'));
+}
+
+module.exports = handleRequest;
