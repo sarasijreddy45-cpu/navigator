@@ -10,6 +10,14 @@ Install Node.js 18 or newer, then run from the repository root.
 
 Open http://localhost:3000 for the student sign in page. Submitting the preview form opens the campus map at http://localhost:3000/campus. Set the PORT environment variable to use another port.
 
+## Deploy on Vercel
+
+Import the repository with the project root set to `.` and the framework preset set to **Other**. The included `vercel.json` serves the frontend and maps `/login` and `/campus`. The function in `api/` serves the campus data and routes.
+
+The hosted version hides the place-suggestion form because the local JSON file cannot persist in a Vercel Function. Suggestions remain available when running the local server. A persistent data store is needed to accept suggestions online.
+
+After deploying, open the project URL and then `/campus` to confirm both pages are available. If an older deployment still appears, redeploy the latest commit from `main`.
+
 ## Features
 
 - Responsive sign in and campus pages
